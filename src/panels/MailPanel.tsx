@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import DOMPurify from 'dompurify'
 import { useAuth } from '../hooks/useAuth'
 import { getApiBase } from '../lib/apiBase'
+import { EMAIL_PURIFY_CONFIG, sanitizeUrl } from '../lib/safeContent'
 import { M365_ASK_ADMIN } from './ConnectorsPanel'
 
 /* ── Types ─────────────────────────────────────────────────────────── */
@@ -883,7 +885,9 @@ export default function MailPanel({ apiBase = '/api/mail', onOpenConnectors }: M
               <div style={{ flex: 1, overflowY: 'auto', padding: '1rem 1.25rem' }}>
                 {selectedMsg.body_html ? (
                   <div
-                    dangerouslySetInnerHTML={{ __html: selectedMsg.body_html }}
+                    dangerouslySetInnerHTML={{
+                      __html: DOMPurify.sanitize(selectedMsg.body_html, EMAIL_PURIFY_CONFIG),
+                    }}
                     style={{ fontSize: '0.85rem', lineHeight: 1.6, color: 'var(--text)' }}
                   />
                 ) : (
@@ -905,8 +909,9 @@ export default function MailPanel({ apiBase = '/api/mail', onOpenConnectors }: M
                       {selectedMsg.attachments.map(att => (
                         <a
                           key={att.id}
-                          href={att.download_url || '#'}
+                          href={sanitizeUrl(att.download_url, '#')}
                           download={att.filename}
+                          rel="noopener noreferrer"
                           style={{
                             ...sCard, display: 'flex', gap: 8, alignItems: 'center',
                             textDecoration: 'none', color: 'var(--text)',
