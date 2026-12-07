@@ -19,6 +19,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import { Copy, History, Delete, RotateCcw, ChevronDown, Sparkles, Send, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { evaluateArithmetic } from '../../../lib/safeMath'
 
 // ============================================================================
 // TYPES
@@ -58,23 +59,8 @@ export function CalculatorApp({ className = '' }: { className?: string }) {
   // ── Evaluation ────────────────────────────────────────────────────────
   const evaluate = useCallback(() => {
     try {
-      // Replace display symbols with JS-safe equivalents
-      let expr = expression + display
-      expr = expr
-        .replace(/×/g, '*')
-        .replace(/÷/g, '/')
-        .replace(/−/g, '-')   // Unicode minus (U+2212) → hyphen-minus
-        .replace(/—/g, '-')   // Em-dash → hyphen-minus
-        .replace(/π/g, `${Math.PI}`)
-        .replace(/e(?![x])/g, `${Math.E}`)
-      expr = expr.replace(/√\(/g, 'Math.sqrt(')
-      expr = expr.replace(/sin\(/g, 'Math.sin(').replace(/cos\(/g, 'Math.cos(').replace(/tan\(/g, 'Math.tan(')
-      expr = expr.replace(/log\(/g, 'Math.log10(').replace(/ln\(/g, 'Math.log(')
-      expr = expr.replace(/(\d+)!/g, '(function f(n){return n<=1?1:n*f(n-1)})($1)')
-      expr = expr.replace(/\^/g, '**')
-
-       
-      let result = eval(expr)
+      const expr = expression + display
+      let result = evaluateArithmetic(expr)
       if (typeof result !== 'number' || !isFinite(result)) {
         setDisplay('Error')
         return
