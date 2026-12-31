@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -57,7 +57,7 @@ test('built dist/ exports exist when dist/ is present', () => {
 test('genesisUrl resolves canonical precedence and rejects MCP-only gateways', async () => {
   const modPath = path.join(root, 'dist', 'lib', 'genesisUrl.js');
   if (!fs.existsSync(modPath)) return;
-  const g = await import(modPath);
+  const g = await import(pathToFileURL(modPath).href);
 
   assert.equal(g.resolveGenesisBase({}), 'https://api.aitherium.com/api/genesis');
   assert.equal(g.resolveGenesisDataBase({}), 'https://api.aitherium.com/api/bridge/genesis');
@@ -100,7 +100,7 @@ test('genesisUrl resolves canonical precedence and rejects MCP-only gateways', a
 test('public webml/bonsai/wasp stub fails closed honestly', async () => {
   const modPath = path.join(root, 'dist', 'webml', 'bonsai', 'wasp.js');
   if (!fs.existsSync(modPath)) return;
-  const wasp = await import(modPath);
+  const wasp = await import(pathToFileURL(modPath).href);
 
   assert.equal(wasp.WASP_AVAILABLE, false);
   assert.throws(() => wasp.deviceBudget(), wasp.WaspUnavailableError);
