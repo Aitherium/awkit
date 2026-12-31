@@ -27,7 +27,7 @@ interface PropertyDef {
 
 const DEFAULT_PROPERTIES: PropertyDef[] = [
   { key: 'portal', badge: 'portal:admin', label: 'Portal', url: 'https://api.aitherium.com' },
-  { key: 'veil', badge: 'veil:admin', label: 'Veil', url: 'https://veil.aitherium.com' },
+  { key: 'veil', badge: 'veil:admin', label: 'Veil', url: 'https://app.aitherium.com/admin' },
   { key: 'shop', badge: 'shop:admin', label: 'Shop', url: 'https://shop.aitherium.com/admin' },
   { key: 'workspace', badge: 'workspace:admin', label: 'Workspace', url: 'https://api.aitherium.com/workspace/dashboard' },
 ]
@@ -49,10 +49,10 @@ function detectCurrent(): PropertyKey | undefined {
   const host = window.location.hostname
   if (host.startsWith('veil.')) return 'veil'
   if (host.startsWith('shop.')) return 'shop'
-  if (host.startsWith('portal.')) {
+  if (window.location.pathname.startsWith('/admin')) return 'veil'
+  if (host.startsWith('portal.') || host.startsWith('app.') || host.startsWith('api.')) {
     return window.location.pathname.startsWith('/workspace') ? 'workspace' : 'portal'
   }
-  if (window.location.pathname.startsWith('/admin')) return 'veil'
   return undefined
 }
 

@@ -1,4 +1,5 @@
 export * from './apiBase';
+export * from './genesisUrl';
 export * from './restartFetch';
 export * from './identityFetch';
 export * from './brandTokens';

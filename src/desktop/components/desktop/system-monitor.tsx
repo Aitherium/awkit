@@ -35,7 +35,9 @@ import { Button } from '../ui/button'
 // TYPES & CONSTANTS
 // ============================================================================
 
-const GENESIS = 'http://localhost:8001'
+import { resolveGenesisBase } from '../../../lib/genesisUrl'
+
+const GENESIS = resolveGenesisBase()
 const PULSE = 'http://localhost:8081'
 const POLL_MS = 3000
 
