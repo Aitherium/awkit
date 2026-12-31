@@ -18,19 +18,33 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: awkit
+      - uses: actions/checkout@v4
+        with:
+          repository: Aitherium/awbeads
+          path: awbeads
       - uses: actions/setup-node@v4
         with:
           # 22, not 20: `node --test "glob"` only globs on >=21 -- on 20 the
           # pattern is a literal filename and every suite "Could not find".
           node-version: 22
+      - name: build sibling @aitherium/bead-space
+        working-directory: awbeads
+        run: |
+          npm install
+          npm run build
       - name: install
-        run: npm install
+        working-directory: awkit
+        shell: bash
+        run: |
+          npm pkg set "dependencies.@aitherium/bead-space=file:../awbeads"
+          npm install
+          git checkout -- package.json
       - name: build
+        working-directory: awkit
         run: npm run build --if-present
       - name: tests
-        # Gated on shipped test FILES matching what runners actually execute:
-        # awsh's mirror ships a test/ dir but not the *.test.ts files its own
-        # `npm test` globs, so a bare directory gate still runs a command that
-        # can only fail.
-        if: ${{ hashFiles('test/**/*.test.*', 'tests/**/*.test.*') != '' }}
+        working-directory: awkit
+        if: ${{ hashFiles('awkit/test/**/*.test.*', 'awkit/tests/**/*.test.*') != '' }}
         run: npm test
