@@ -47,11 +47,13 @@ import { toast } from 'sonner'
 // CONSTANTS
 // ============================================================================
 
+import { resolveGenesisBase } from '../../../lib/genesisUrl'
+
 const AITHERNET = 'http://localhost:8135'
 const FLUX = 'http://localhost:8117'
 const SENTRY = 'http://localhost:8127'
 const MESH = 'http://localhost:8125'
-const GENESIS = 'http://localhost:8001'
+const GENESIS = resolveGenesisBase()
 const INSPECTOR = 'http://localhost:8134'
 
 const POLL_INTERVAL = 8_000 // 8s
@@ -412,7 +414,7 @@ export function NetworkCommandCenter({ className = '' }: { className?: string })
         url = `http://localhost:${port}/health`
       } else {
         // Try as service name
-        url = `http://localhost:8001/services/${target}`
+        url = `${GENESIS}/services/${encodeURIComponent(target)}`
       }
     }
 
