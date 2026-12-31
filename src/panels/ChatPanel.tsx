@@ -13,6 +13,7 @@ import { useVoiceChat } from '../voice/useVoiceChat'
 import { VoiceMicButton } from '../voice/VoiceMicButton'
 import { getApiBase } from '../lib/apiBase'
 import { fetchThroughRestart } from '../lib/restartFetch'
+import { formatMarkdown, sanitizeUrl } from '../lib/safeContent'
 
 /**
  * What the user has open on the desktop, as published by the host's window
@@ -163,17 +164,6 @@ function parseSelection(content: string): Message['selection'] | undefined {
 
 function stripSelectionBlock(content: string): string {
   return content.replace(/```selection\n[\s\S]*?```/, '').trim()
-}
-
-function formatMarkdown(text: string): string {
-  return text
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/`(.*?)`/g, '<code style="background:var(--bg-elevated);padding:0.1em 0.3em;border-radius:3px;font-size:0.85em">$1</code>')
-    .replace(/^- (.*)/gm, '<li style="margin-left:1rem">$1</li>')
-    .replace(/^(\d+)\. (.*)/gm, '<li style="margin-left:1rem">$2</li>')
-    .replace(/\n\n/g, '<br/><br/>')
-    .replace(/\n/g, '<br/>')
 }
 
 /** Parse <think>...</think> blocks out of a complete response string */
@@ -1316,7 +1306,7 @@ export default function ChatPanel({ conversationId: conversationIdProp, onNewCon
                         {arts.map((a) => (
                           <a
                             key={a.id}
-                            href={a.download_url || `/api/chat/aither/artifacts/${a.id}/download`}
+                            href={sanitizeUrl(a.download_url, `/api/chat/aither/artifacts/${encodeURIComponent(a.id)}/download`)}
                             target="_blank"
                             rel="noreferrer"
                             download={a.filename}
