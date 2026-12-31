@@ -15,7 +15,9 @@ interface Escalation {
   decision?: string
 }
 
-const GENESIS_BASE = process.env.NEXT_PUBLIC_GENESIS_URL || 'http://localhost:8001'
+import { resolveGenesisBase } from '../lib/genesisUrl'
+
+const GENESIS_BASE = resolveGenesisBase()
 
 async function fetchEscalations(status: 'pending' | 'history'): Promise<Escalation[]> {
   const endpoint = status === 'pending' ? '/escalations/pending' : '/escalations/history?limit=50'

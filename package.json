@@ -213,6 +213,10 @@
       "types": "./src/webml/index.ts",
       "import": "./src/webml/index.ts"
     },
+    "./webml/bonsai/wasp": {
+      "types": "./src/webml/bonsai/wasp.ts",
+      "import": "./src/webml/bonsai/wasp.ts"
+    },
     "./sync": {
       "types": "./src/sync/index.ts",
       "import": "./src/sync/index.ts"
@@ -309,6 +313,10 @@
       "./webml": {
         "types": "./dist/webml/index.d.ts",
         "import": "./dist/webml/index.js"
+      },
+      "./webml/bonsai/wasp": {
+        "types": "./dist/webml/bonsai/wasp.d.ts",
+        "import": "./dist/webml/bonsai/wasp.js"
       },
       "./sync": {
         "types": "./dist/sync/index.d.ts",
@@ -475,7 +483,9 @@
     "src/"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node copy-assets.mjs && npm run build:worker && npm run build:embed-worker",
+    "build": "tsc -p tsconfig.build.json && node copy-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.mjs\"",
     "gen:elements": "node scripts/gen-elements.mjs",
     "check:elements": "node scripts/gen-elements.mjs --check",
     "pack:dist": "npm run build && npm pack"
